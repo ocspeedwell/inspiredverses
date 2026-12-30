@@ -1,24 +1,25 @@
 import 'server-only';
-import {createHmac,createHash,timingSafeEqual} from 'node:crypto';
-import {cookies} from 'next/headers';
-export const cookieName='ivi_admin';
-export function adminConfigured() {
-  return Boolean(process.env.DATABASE_URL && (process.env.RATE_LIMIT_SALT?.length || 0)>=32 && process.env.ADMIN_ACCESS_SECRET && process.env.ADMIN_ACCESS_SECRET.length>=32 && process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.length>=32);
+import {headers} from 'next/headers';
+import {adminConfigured,staffAuth} from '@/lib/auth';
+import {staffDb} from '@/lib/staff-db';
+export {adminConfigured} from '@/lib/auth';
+export type Role='owner'|'finance'|'programmes'|'reviewer';
+export type Staff={id:string;email:string;name:string;role:Role;mfaReady:boolean;mfaEnrolled:boolean};
+export async function currentStaff():Promise<Staff|null>{
+ if(!adminConfigured())return null;
+ const requestHeaders=await headers();
+ if(!/(?:^|;\s*)(?:__Secure-)?ivi_staff\.session_token=/.test(requestHeaders.get('cookie')||''))return null;
+ const auth=await staffAuth().api.getSession({headers:requestHeaders});
+ if(!auth)return null;
+ const res=await staffDb().query('SELECT user_id,email,display_name,role,active,mfa_activated_at FROM staff_access WHERE user_id=$1',[auth.user.id]);
+ const row=res.rows[0];
+ if(!row?.active||row.email!==auth.user.email)return null;
+ const ready=Boolean(auth.user.twoFactorEnabled && row.mfa_activated_at && new Date(auth.session.createdAt).getTime()>=new Date(row.mfa_activated_at).getTime());
+ return {id:row.user_id,email:row.email,name:row.display_name,role:row.role,mfaReady:ready,mfaEnrolled:Boolean(auth.user.twoFactorEnabled)};
 }
-const digest=(s:string)=>createHash('sha256').update(s).digest();
-export function checkAdminKey(key:string) {
-  return adminConfigured() && timingSafeEqual(digest(key),digest(process.env.ADMIN_ACCESS_SECRET!));
-}
-function sign(payload:string){return createHmac('sha256',process.env.ADMIN_SESSION_SECRET!).update(payload).digest('hex');}
-export function adminSession(){
-  if(!adminConfigured())throw new Error('Admin unavailable');
-  const expiry=String(Math.floor(Date.now()/1000)+60*60*4);
-  return expiry+'.'+sign(expiry);
-}
-export async function isAdmin(){
-  if(!adminConfigured())return false;
-  const token=(await cookies()).get(cookieName)?.value||'';
-  const [expiry,signature,...rest]=token.split('.');
-  if(rest.length||!/^\d{10}$/.test(expiry)||!signature||!(/^[a-f0-9]{64}$/.test(signature))||Number(expiry)<Date.now()/1000||Number(expiry)>Date.now()/1000+14401)return false;
-  return timingSafeEqual(Buffer.from(sign(expiry),'hex'),Buffer.from(signature,'hex'));
-}
+export const roleLabels:Record<Role,string>={owner:'Owner',finance:'Finance officer',programmes:'Programme officer',reviewer:'Independent reviewer'};
+export function canFinance(role:Role){return role==='owner'||role==='finance';}
+export function canEnquiries(role:Role){return role==='owner'||role==='programmes';}
+export function canReview(role:Role){return role==='owner'||role==='reviewer';}
+export const projects:Record<string,string>={general:'General mission','project-freeman':'Project Freeman','redemption-wings':'Redemption Wings','harmony-shelters':'Harmony Shelters'};
+export const money=(minor:unknown)=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(Number(minor||0)/100);
