@@ -1,7 +1,8 @@
 'use client';
 import {useState,FormEvent} from 'react';
 import Link from 'next/link';
-import {LockKeyhole,ShieldCheck} from 'lucide-react';
+import {ShieldCheck} from 'lucide-react';
+import {BrandMark} from '@/components/brand';
 async function post(path:string,body:object){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
  const data=await r.json().catch(()=>({}));
@@ -26,7 +27,7 @@ export function AdminLogin({kind}:{kind?:'owner'|'invite'}){
   finally{setPending(false);}
  }
  const activating=Boolean(kind&&!activated);
- return <main className="mc-login"><div className="mc-login-brand"><LockKeyhole size={36}/><span>Inspired Verses International</span><h1>Mission<br/>Control Centre</h1><p>Faithful stewardship. Accountable service.</p></div><form className="mc-login-form" onSubmit={submit} key={factor?'factor':activating?'activate':'login'}><ShieldCheck size={29}/><h2>{activating?(kind==='owner'?'Activate owner account':'Accept staff invitation'):factor?'Verify your identity':'Staff sign in'}</h2><p>{activated?'Account activated. Sign in and enrol your authenticator.':activating?'Use your private activation code.':factor?'Enter a code from your authenticator or recovery codes.':'Authorised ministry personnel only.'}</p>
+ return <main className="mc-login"><div className="mc-login-brand"><BrandMark/><span>Inspired Verses International</span><h1>Mission<br/>Control Centre</h1><p>Faithful stewardship. Accountable service.</p></div><form className="mc-login-form" onSubmit={submit} key={factor?'factor':activating?'activate':'login'}><ShieldCheck size={29}/><h2>{activating?(kind==='owner'?'Activate owner account':'Accept staff invitation'):factor?'Verify your identity':'Staff sign in'}</h2><p>{activated?'Account activated. Sign in and enrol your authenticator.':activating?'Use your private activation code.':factor?'Enter a code from your authenticator or recovery codes.':'Authorised ministry personnel only.'}</p>
  {activating&&<><label htmlFor="name">Full name</label><input className="field" name="name" id="name" required maxLength={120} autoComplete="name"/><label htmlFor="code">Private activation code</label><input className="field" name="code" id="code" type="password" required minLength={32} maxLength={512} autoComplete="off"/></>}
  {!factor&&<><label htmlFor="email">Email address</label><input className="field" type="email" id="email" name="email" required maxLength={254} autoComplete="username"/><label htmlFor="password">Password{activating?' (at least 14 characters)':''}</label><input className="field" type="password" id="password" name="password" required minLength={activating?14:1} maxLength={128} autoComplete={activating?'new-password':'current-password'}/></>}
  {factor&&<><label htmlFor="factor">{backup?'Recovery code':'Six-digit authenticator code'}</label><input className="field" name="factor" id="factor" required inputMode={backup?'text':'numeric'} autoComplete="one-time-code" pattern={backup?undefined:'[0-9]{6}'}/><button type="button" className="mc-link" onClick={()=>{setBackup(!backup);setError('');}}>{backup?'Use authenticator instead':'Use recovery code instead'}</button></>}
