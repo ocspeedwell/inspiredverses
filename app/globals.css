@@ -32,3 +32,20 @@ body:has(.mc-shell) > .topbar,body:has(.mc-shell) > .header,body:has(.mc-shell) 
 @media(max-width:650px){.home-journal{padding:48px 0 56px}.journal-heading{align-items:flex-start;flex-direction:column;gap:12px}.journal-side,.journal-archive-grid{grid-template-columns:1fr}.journal-feature-inner{padding:27px}.journal-feature h3{font-size:2.35rem}.journal-hero{padding:68px 0}.journal-filter{flex-wrap:wrap;padding:14px;gap:12px;margin-bottom:30px}.journal-search{flex-basis:100%}.journal-select{flex:1}.journal-select select{width:100%;min-width:0}.journal-article-header h1{font-size:2.6rem}.journal-article-body{font-size:1.08rem}.article-form-row{grid-template-columns:1fr}.article-editor-count{text-align:left}}
 
 @media(min-width:1000px){.hero{min-height:570px}.hero-content{padding:75px 0}}
+
+/* Inspired Verses International visual identity */
+.brand-mark{width:60px;height:60px;object-fit:contain;flex:0 0 auto;display:block}
+.logo{gap:10px;flex-shrink:0;white-space:nowrap;letter-spacing:0;line-height:1}
+.logo .brand-mark{width:68px;height:68px}
+.brand-wordmark{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.brand-wordmark strong{font-size:1rem;letter-spacing:.025em;font-weight:700;color:#A51D32}
+.brand-wordmark small{font-size:.66rem;letter-spacing:.25em;font-weight:700;color:var(--navy)}
+.footer .logo{display:flex;align-items:center;white-space:normal;margin:0 0 18px}
+.footer .logo .brand-mark,.mc-brand .brand-mark,.mc-login-brand .brand-mark{background:#fff;border-radius:9px;padding:5px}
+.footer .brand-wordmark strong{color:#fff;font-size:1rem}
+.footer .brand-wordmark small{color:#e0e9ee}
+.mc-brand .brand-mark{width:54px;height:54px}
+.mc-login-brand .brand-mark{width:90px;height:90px;padding:8px}
+@media(max-width:1020px){.nav .logo .brand-mark{width:56px;height:56px}.nav .brand-wordmark strong{font-size:.9rem}.nav .brand-wordmark small{font-size:.59rem}.links{gap:14px;font-size:.8rem}}
+@media(max-width:860px){.nav{height:78px;gap:10px}.links{display:none}.mobile-links{display:flex;gap:18px;white-space:nowrap;font-size:.8rem;padding:12px 0;overflow:auto}.header .btn{padding:12px 13px;font-size:.78rem;white-space:nowrap}}
+@media(max-width:390px){.nav .logo{gap:6px}.nav .logo .brand-mark{width:47px;height:47px}.nav .brand-wordmark strong{font-size:.78rem}.nav .brand-wordmark small{font-size:.52rem}.header .btn{padding:10px 9px;font-size:.7rem;gap:5px}.nav{gap:8px}}
