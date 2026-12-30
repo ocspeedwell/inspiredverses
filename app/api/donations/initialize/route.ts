@@ -1,5 +1,23 @@
-import {NextRequest,NextResponse} from "next/server";import {projects} from "@/lib/content";export const runtime="nodejs";const allowed=new Set(["general",...projects.map(p=>p.slug)]);
-export async function POST(req:NextRequest){if(process.env.NEXT_PUBLIC_DONATIONS_ENABLED!=="true"||!process.env.PAYSTACK_SECRET_KEY)return NextResponse.json({error:"Secure donations are not yet available."},{status:503});let data:Record<string,unknown>;try{data=await req.json()}catch{return NextResponse.json({error:"Invalid request"},{status:400})}
-const amount=Number(data.amount),email=String(data.email||"").trim(),name=String(data.name||"").trim().slice(0,160),project=String(data.project||"");if(!Number.isSafeInteger(amount)||amount<1000||amount>10000000||!/^\S+@\S+\.\S+$/.test(email)||name.length<2||!allowed.has(project)||data.currency!=="NGN"||data.frequency!=="once")return NextResponse.json({error:"Please check your donation details. Monthly automatic payments are not available."},{status:400});
-const site=process.env.NEXT_PUBLIC_SITE_URL;if(!site)return NextResponse.json({error:"Checkout configuration incomplete."},{status:503});let callback;try{callback=new URL("/give/complete",site);if(!["https:","http:"].includes(callback.protocol))throw Error("bad protocol")}catch{return NextResponse.json({error:"Checkout configuration incomplete."},{status:503})}
-try{const response=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",cache:"no-store",headers:{Authorization:"Bearer "+process.env.PAYSTACK_SECRET_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,amount:amount*100,currency:"NGN",callback_url:callback.toString(),metadata:{project,donor_name:name,source:"inspiredverses.org",type:"donation"}})});const result=await response.json();if(!response.ok||result.status!==true||!result.data?.authorization_url)return NextResponse.json({error:"Payment provider unavailable. Please try again later."},{status:502});return NextResponse.json({authorization_url:result.data.authorization_url})}catch{return NextResponse.json({error:"Payment provider unavailable."},{status:502})}}
+import {NextRequest,NextResponse} from 'next/server';
+import {randomUUID} from 'node:crypto';
+import {projects} from '@/lib/content';
+import {db,limit} from '@/lib/db';
+import {isTestCheckoutReady,createCheckout} from '@/lib/donations';
+export const runtime='nodejs';
+const allowed=new Set(['general',...projects.map(p=>p.slug)]);
+export async function POST(req:NextRequest){
+  if(!isTestCheckoutReady()) return NextResponse.json({error:'Online giving is not yet available.'},{status:503});
+  try{
+    const data=await req.json();
+    const amount=Number(data.amount), email=String(data.email||'').trim().toLowerCase(),name=String(data.name||'').trim(),project=String(data.project||'');
+    if(!Number.isSafeInteger(amount)||amount<1000||amount>10000000||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||name.length<2||name.length>160||!allowed.has(project)||data.currency!=='NGN'||data.frequency!=='once'||data.consent!==true)
+      return NextResponse.json({error:'Please check the amount, name, email and consent.'},{status:400});
+    const ip=req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+    if((ip && !await limit('giving-ip',ip,30)) || !await limit('giving',email,10)) return NextResponse.json({error:'Too many attempts. Please try later.'},{status:429});
+    const reference='ivi-'+randomUUID().replaceAll('-',''), sql=db();
+    await sql`INSERT INTO giving_intents(reference,donor_name,donor_email,anonymous,project,amount_minor,currency,mode)
+      VALUES(${reference},${name},${email},${data.anonymous===true},${project},${amount*100},'NGN','test')`;
+    const authorization_url=await createCheckout(reference,email,amount*100,project);
+    return NextResponse.json({authorization_url});
+  }catch{return NextResponse.json({error:'Unable to start checkout. Please try again later.'},{status:503});}
+}

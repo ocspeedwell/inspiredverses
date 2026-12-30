@@ -1,1 +1,12 @@
-import Link from "next/link";import { ContactForm } from "@/components/contact-form";export const metadata={title:"Contact & Partner"};export default function Contact(){return <main><section className="page-hero"><div className="container"><span className="eyebrow">Connect with us</span><h1>Every meaningful change begins with someone who cares.</h1><p>Tell us how you would like to volunteer, partner, support a project or ask about our publications.</p></div></section><section className="section"><div className="container"><ContactForm/></div></section></main>}
+import {ContactForm} from '@/components/contact-form';
+import {projects,shop} from '@/lib/content';
+export const metadata={title:'Contact & Partner'};
+export const dynamic='force-dynamic';
+export default async function Contact({searchParams}:{searchParams:Promise<{interest?:string,project?:string,amount?:string}>}){
+ const {interest,project,amount}=await searchParams;
+ const cause=projects.find(p=>p.slug===project)?.name || (project==='general'?'General mission':'');
+ const resource=shop.find(s=>s.slug===interest);
+ const n=Number(amount);
+ const message=resource?'I would like to enquire about '+resource.name+'.':cause?'I would like to support '+cause+(Number.isSafeInteger(n)&&n>=1000&&n<=10000000?' with a proposed gift of ₦'+n.toLocaleString('en-NG'):'')+'.':'';
+ return <main><section className="page-hero"><div className="container"><h1>Every meaningful change begins with someone who cares.</h1><p>Tell us how you would like to volunteer, partner, support a project or ask about our publications.</p></div></section><section className="section"><div className="container"><ContactForm initialInterest={resource?'Books and events':interest} initialMessage={message} enabled={!!process.env.DATABASE_URL&&(process.env.RATE_LIMIT_SALT?.length||0)>=32&&process.env.ENQUIRIES_ENABLED==='true'}/></div></section></main>;
+}
