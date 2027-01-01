@@ -49,3 +49,51 @@ body:has(.mc-shell) > .topbar,body:has(.mc-shell) > .header,body:has(.mc-shell) 
 @media(max-width:1020px){.nav .logo .brand-mark{width:56px;height:56px}.nav .brand-wordmark strong{font-size:.9rem}.nav .brand-wordmark small{font-size:.59rem}.links{gap:14px;font-size:.8rem}}
 @media(max-width:860px){.nav{height:78px;gap:10px}.links{display:none}.mobile-links{display:flex;gap:18px;white-space:nowrap;font-size:.8rem;padding:12px 0;overflow:auto}.header .btn{padding:12px 13px;font-size:.78rem;white-space:nowrap}}
 @media(max-width:390px){.nav .logo{gap:6px}.nav .logo .brand-mark{width:47px;height:47px}.nav .brand-wordmark strong{font-size:.78rem}.nav .brand-wordmark small{font-size:.52rem}.header .btn{padding:10px 9px;font-size:.7rem;gap:5px}.nav{gap:8px}}
+
+/* The Inspired Word: the public devotional and its editorial preview share these styles. */
+.devotional-heading,.devotional-copy,.devotional-signoff{overflow-wrap:anywhere}
+.devotional-masthead{display:flex;align-items:center;gap:20px;border-bottom:1px solid #d6ddcf;padding-bottom:24px;margin-bottom:30px}
+.devotional-masthead .brand-mark{width:82px;height:82px}
+.devotional-kicker{display:block;font-size:.73rem;letter-spacing:.22em;font-weight:800;color:#9e2e35;margin-bottom:4px}
+.devotional-journal-name{font:700 clamp(1.5rem,3.3vw,2.35rem)/1.14 'Playfair Display',Georgia,serif;color:#153b40}
+.devotional-journal-name em{font-weight:500;color:#287769}
+.devotional-masthead p{color:#617970;font-size:.85rem;line-height:1.5;margin:7px 0 0}
+.devotional-edition{font-size:.78rem;color:#287769;font-weight:700;letter-spacing:.03em;margin:0 0 15px;line-height:1.55}
+.devotional-edition span{color:#ac955f;margin:0 3px}
+.devotional-heading h1{font-size:clamp(2rem,4.5vw,3.75rem);line-height:1.13;color:#153b40;letter-spacing:-.025em;margin:0 0 20px}
+.devotional-byline{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#345b56;font-size:.9rem;margin-bottom:20px}
+.devotional-byline span{color:#698077;font-size:.78rem}
+.devotional-scripture{display:flex;gap:12px;align-items:center;border:1px solid #dce8d9;border-radius:7px;padding:13px 17px;background:#edf3eb;color:#23675b;font-family:'DM Sans',Arial,sans-serif}
+.devotional-scripture svg{flex-shrink:0}.devotional-scripture span{display:block;font-weight:700;font-size:.72rem;letter-spacing:.04em;margin-bottom:4px}.devotional-scripture strong{font-size:1rem}
+.devotional-copy{font:400 1.13rem/1.86 Georgia,serif;color:#273e3e}
+.devotional-copy p{font:inherit;margin:0 0 1.4em}
+.devotional-copy h2,.devotional-copy h3{font-family:'DM Sans',Arial,sans-serif;color:#153b40;font-weight:800;font-size:1.25rem;line-height:1.38;letter-spacing:.015em;margin:2.1em 0 .75em}
+.devotional-copy h3{font-size:1.1rem}
+.devotional-copy strong{color:#193d40}
+.devotional-quote{margin:1.5em 0;padding:20px 24px;border-left:3px solid #b8954f;background:#f1f2e8;color:#315b55;line-height:1.75;border-radius:0 6px 6px 0}
+.devotional-quote strong{font-style:normal;font-family:'DM Sans',Arial,sans-serif;font-size:.83rem;display:inline-block;margin-top:8px}
+.devotional-copy ul,.devotional-copy ol{margin:0 0 1.45em;padding-left:1.5em}
+.devotional-copy li{padding-left:4px;margin:0 0 .55em}
+.devotional-copy hr{border:0;border-top:1px solid #dce4dc;margin:2.2em 0}
+.devotional-signoff{font-family:'DM Sans',Arial,sans-serif;border-top:1px solid #dce4dc;border-bottom:1px solid #dce4dc;padding:25px 0;text-align:center;color:#526c62;margin:35px 0}
+.devotional-signoff strong{display:block;color:#153b40;font-size:.85rem;letter-spacing:.04em}.devotional-signoff strong span{color:#ac955f;margin:0 4px}
+.devotional-signoff p{font-size:.82rem;font-style:italic;margin:8px 0;line-height:1.6}
+.devotional-signoff small{font-size:.76rem;color:#526c62}
+.devotional-import{background:#f2f7f1;border:1px solid #dce7da;border-radius:8px;padding:16px}
+.devotional-import summary{display:flex;align-items:center;gap:8px;font-size:.9rem;font-weight:800;color:#235d55;cursor:pointer;list-style:none}
+.devotional-import summary::after{content:'+';margin-left:auto;font-size:1.2rem}
+.devotional-import[open] summary::after{content:'−'}
+.devotional-import>p{font-size:.83rem;margin:12px 0;color:#476a60}
+.devotional-import .mc-button{margin:12px 0;display:inline-flex}
+.devotional-import>small{display:block;line-height:1.6}
+.devotional-body-editor{display:grid;gap:7px;min-width:0}
+.devotional-toolbar{display:flex;flex-wrap:wrap;gap:5px;background:#f1f5f0;border:1px solid #dae5d9;border-radius:6px;padding:7px}
+.devotional-toolbar button{font-size:.76rem;font-weight:600;border:1px solid #d2e1d6;padding:7px 10px;border-radius:4px;color:#235d55;background:white}
+.devotional-toolbar button:hover,.devotional-toolbar button:focus-visible{background:#e2eee4}
+.devotional-toolbar button strong,.devotional-toolbar button em{margin-right:3px}
+.article-editor-preview .devotional-heading h1{font-size:clamp(1.8rem,3.6vw,2.8rem)}
+.article-editor-preview .devotional-copy{margin-top:24px;font-size:1.06rem}
+.article-editor-preview .devotional-copy p{font:inherit;white-space:normal;margin:0 0 1.4em}
+.article-editor-preview .devotional-copy h2,.article-editor-preview .devotional-copy h3{font:800 1.15rem/1.4 'DM Sans',Arial,sans-serif;margin:2em 0 .7em}
+.article-editor-preview .devotional-masthead p,.article-editor-preview .devotional-signoff p{font-size:.8rem;line-height:1.5}
+@media(max-width:650px){.devotional-masthead{gap:12px;padding-bottom:19px;margin-bottom:22px}.devotional-masthead .brand-mark{width:58px;height:58px}.devotional-copy{font-size:1.05rem;line-height:1.82}.devotional-quote{padding:16px 17px}.article-editor-preview{padding:18px}.devotional-heading h1{font-size:clamp(1.9rem,7vw,2.75rem)}}
