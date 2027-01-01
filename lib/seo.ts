@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Inspired Verses International';
 export const SITE_URL = 'https://inspiredverses.com';
-export const SITE_DESCRIPTION = 'A Christian faith-based social enterprise in Nigeria sharing daily devotionals, biblical encouragement and opportunities to support missionary outreach and compassionate social impact.';
-export const SOCIAL_IMAGE = {url: SITE_URL + '/social-preview', width: 1200, height: 630, alt: 'Inspired Verses International | Faith in action'};
+export const SITE_DESCRIPTION = 'A global Christian faith-based initiative founded in Nigeria, sharing daily devotionals and advancing the Gospel through missionary support and compassionate service.';
+export const SOCIAL_IMAGE = {url: SITE_URL + '/social-preview', width: 1200, height: 630, alt: 'Inspired Verses International | A Global Christian Faith-Based Initiative'};
 export const absoluteUrl = (path: string) => new URL(path, SITE_URL).toString();
 
 export function pageMetadata(path: string, title: string, description: string): Metadata {
