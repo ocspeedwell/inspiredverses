@@ -46,7 +46,7 @@ export async function POST(req:NextRequest){
     event AS (INSERT INTO staff_audit(actor_id,action,target,detail) SELECT $10,'article_created',slug,status FROM saved RETURNING id)
     SELECT * FROM saved`,values);
   }
-  revalidateTag(ARTICLE_TAG);revalidatePath('/');revalidatePath('/inspiration');revalidatePath('/inspiration/'+p.slug);
+  revalidateTag(ARTICLE_TAG);revalidatePath('/');revalidatePath('/inspiration');revalidatePath('/sitemap.xml');revalidatePath('/inspiration/'+p.slug);
   return NextResponse.json({ok:true,...result.rows[0]},{headers:{'Cache-Control':'no-store'}});
  }catch(error){if(typeof error==='object'&&error!==null&&'code' in error&&error.code==='23505')return fail(409,'This article URL is already in use. Choose a different URL.');return fail(503,'The article could not be saved. Please try again.');}
 }

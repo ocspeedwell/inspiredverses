@@ -1,5 +1,7 @@
 import Link from "next/link";import {ArrowRight,HeartHandshake,BookOpen,HandHeart,Globe2} from "lucide-react";import {projects,shop} from "@/lib/content";
 import {latestArticles} from "@/lib/articles";import {HomeJournal} from "@/components/article-cards";
+import {pageMetadata, SITE_DESCRIPTION} from "@/lib/seo";
+export const metadata={...pageMetadata("/", "Inspired Verses International | Daily Devotionals & Faith in Action", SITE_DESCRIPTION),title:{absolute:"Inspired Verses International | Daily Devotionals & Faith in Action"}};
 export const dynamic="force-dynamic";
 export default async function Home(){const articles=await latestArticles(3);return <main><section className="hero"><div className="container"><div className="hero-content"><div className="eyebrow">Inspired Verses International</div><h1>Let your faith<br/>become someone’s <em style={{color:"#e6c487"}}>hope.</em></h1><p>Inspired by the Word of God, we exist to touch lives, renew minds and restore hope through the Gospel and practical acts of love.</p><div className="actions"><Link className="btn gold" href="/give">Give Hope <ArrowRight size={17}/></Link><Link className="btn cream" href="#daily-inspiration"><BookOpen size={17}/> Read Daily Inspiration</Link></div></div></div></section>
 <HomeJournal articles={articles}/>

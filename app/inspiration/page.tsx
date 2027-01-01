@@ -4,7 +4,14 @@ import {articleArchive} from '@/lib/articles';
 import {categories,collection,summarize} from '@/lib/article-shared';
 import {ArticleCard} from '@/components/article-cards';
 export const dynamic='force-dynamic';
-export const metadata={title:'Inspired Verses Daily | Articles & Reflections',description:'Daily Christian reflections, biblical wisdom and inspired articles on faith, hope, purpose, Christian living and relationships.'};
+import {pageMetadata} from '@/lib/seo';
+export async function generateMetadata({searchParams}:{searchParams:Promise<Params>}) {
+ const p=await searchParams, n=Number(p.page||'1');
+ const page=Number.isSafeInteger(n)&&n>0?Math.min(n,1000):1;
+ const filtered=Boolean(p.q||p.category);
+ const meta=pageMetadata('/inspiration'+(!filtered&&page>1?'?page='+page:''),'Daily Christian Devotionals & Bible Reflections'+(page>1&&!filtered?' | Page '+page:''),'Read The Inspired Word: daily Christian devotionals, Bible reflections and biblical wisdom for faith, hope, purpose, relationships and Christian living.');
+ return filtered?{...meta,robots:{index:false,follow:true}}:meta;
+}
 type Params={page?:string;category?:string;q?:string};
 export default async function Inspiration({searchParams}:{searchParams:Promise<Params>}){
  const p=await searchParams;

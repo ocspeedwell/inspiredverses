@@ -1,6 +1,7 @@
+import {pageMetadata} from '@/lib/seo';
 import {ContactForm} from '@/components/contact-form';
 import {projects,shop} from '@/lib/content';
-export const metadata={title:'Contact & Partner'};
+export const metadata=pageMetadata("/contact","Contact, Volunteer & Partner With Our Mission","Connect with Inspired Verses International to discuss volunteering, Christian outreach partnerships, project sponsorship or faith-based publications.");
 export const dynamic='force-dynamic';
 export default async function Contact({searchParams}:{searchParams:Promise<{interest?:string,project?:string,amount?:string}>}){
  const {interest,project,amount}=await searchParams;

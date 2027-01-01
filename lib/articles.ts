@@ -37,3 +37,15 @@ export async function editorArticles(page:number,edit:string|undefined){
  const [count,r,selected]=await Promise.all([db.query('SELECT count(*) AS count FROM inspired_articles'),db.query(`SELECT ${columns} FROM inspired_articles ORDER BY updated_at DESC,slug LIMIT $1 OFFSET $2`,[size,(page-1)*size]),edit&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(edit)?db.query(`SELECT ${columns} FROM inspired_articles WHERE id=$1`,[edit]):Promise.resolve(null)]);
  return {total:Number(count.rows[0].count),articles:r.rows.map(mapArticle),selected:selected?.rows[0]?mapArticle(selected.rows[0]):null};
 }
+
+const querySitemapArticles=unstable_cache(async()=>{
+ const r=await staffDb().query("SELECT slug, published_at, updated_at FROM inspired_articles WHERE status='published' AND published_at<=now() ORDER BY published_at DESC, slug LIMIT 49000");
+ return r.rows.map(row=>({slug:String(row.slug),updated_at:iso(row.updated_at)||iso(row.published_at)})).filter(row=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(row.slug)&&row.slug.length<=100);
+},['article-sitemap'],{revalidate:60,tags:[ARTICLE_TAG]});
+export async function sitemapArticles(){
+ const originals=collection.map(a=>({slug:a.slug,updated_at:a.updated_at||a.published_at}));
+ try{
+  const live=await querySitemapArticles();
+  return [...originals,...live.filter(a=>!originals.some(b=>b.slug===a.slug))];
+ }catch{return originals;}
+}
