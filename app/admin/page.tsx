@@ -7,10 +7,11 @@ import {AdminLogin,EnrolFactor,Reauth,SignOut} from '@/components/admin-login';
 import {EnquiryState,InviteStaff,StaffState} from '@/components/admin-actions';
 import {ArticleEditor,ArticleRegister} from '@/components/article-editor';
 import {editorArticles} from '@/lib/articles';
+import {AnalyticsDashboard} from '@/components/analytics-dashboard';
 export const dynamic='force-dynamic';
 export const metadata={title:'Mission Control Centre',robots:{index:false,follow:false}};
 const date=(value:unknown)=>new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Lagos'}).format(new Date(String(value)));
-type Params={tab?:string;mode?:string;project?:string;status?:string;page?:string;activate?:string;edit?:string};
+type Params={tab?:string;mode?:string;project?:string;status?:string;page?:string;activate?:string;edit?:string;days?:string};
 const stateLabel=(s:string)=>s==='verified'?'Verified':s==='pending'?'Pending':s==='new'?'New':s==='closed'?'Closed':s==='reviewed'?'Reviewed':s;
 function State({value}:{value:string}){return <span className={'mc-state mc-'+value}>{stateLabel(value)}</span>;}
 function Empty({text}:{text:string}){return <div className="mc-empty"><ClipboardList size={31}/><p>{text}</p></div>}
@@ -18,7 +19,7 @@ function Pager({page,limit,total,href}:{page:number;limit:number;total:number;hr
  return <div className="mc-pager"><span>{total===0?'0 records':`${(page-1)*limit+1}–${Math.min(page*limit,total)} of ${total.toLocaleString()} records`}</span><div>{page>1&&<Link href={href(page-1)}>Previous</Link>}{page*limit<total&&<Link href={href(page+1)}>Next</Link>}</div></div>;
 }
 function Nav({tab,role,mode}:{tab:string;role:Role;mode:string}){
- const links=[{id:'overview',title:'Overview',icon:Activity,show:true},{id:'donations',title:'Donations',icon:HandHeart,show:canFinance(role)},{id:'enquiries',title:'Enquiries',icon:Inbox,show:canEnquiries(role)},{id:'articles',title:'Articles',icon:FileText,show:role==='owner'},{id:'staff',title:'Staff & access',icon:Users,show:role==='owner'},{id:'audit',title:'Activity log',icon:ShieldCheck,show:canReview(role)}];
+ const links=[{id:'overview',title:'Overview',icon:Activity,show:true},{id:'donations',title:'Donations',icon:HandHeart,show:canFinance(role)},{id:'enquiries',title:'Enquiries',icon:Inbox,show:canEnquiries(role)},{id:'analytics',title:'Website analytics',icon:ChartNoAxesCombined,show:role==='owner'},{id:'articles',title:'Articles',icon:FileText,show:role==='owner'},{id:'staff',title:'Staff & access',icon:Users,show:role==='owner'},{id:'audit',title:'Activity log',icon:ShieldCheck,show:canReview(role)}];
  return <nav aria-label="Mission Control Centre" className="mc-nav">{links.filter(x=>x.show).map(x=><Link key={x.id} href={`/admin?tab=${x.id}&mode=${mode}`} className={tab===x.id?'active':''}><x.icon size={18}/>{x.title}</Link>)}</nav>;
 }
 export default async function Admin({searchParams}:{searchParams:Promise<Params>}){
@@ -29,13 +30,13 @@ export default async function Admin({searchParams}:{searchParams:Promise<Params>
  if(!actor)return <AdminLogin kind={params.activate==='owner'?'owner':params.activate==='invite'?'invite':undefined}/>;
  if(!actor.mfaReady)return actor.mfaEnrolled?<Reauth/>:<EnrolFactor/>;
  const db=staffDb(), mode=params.mode==='live'?'live':'test', role=actor.role;
- const tab=(params.tab==='donations'&&canFinance(role)||params.tab==='enquiries'&&canEnquiries(role)||(params.tab==='staff'||params.tab==='articles')&&role==='owner'||params.tab==='audit'&&canReview(role))?params.tab!:'overview';
+ const tab=(params.tab==='donations'&&canFinance(role)||params.tab==='enquiries'&&canEnquiries(role)||(params.tab==='staff'||params.tab==='articles'||params.tab==='analytics')&&role==='owner'||params.tab==='audit'&&canReview(role))?params.tab!:'overview';
  const requestedPage=Number(params.page||'1'),page=Number.isSafeInteger(requestedPage)&&requestedPage>0?Math.min(requestedPage,100000):1;
  const size=25, offset=(page-1)*size;
  const project=typeof params.project==='string'&&Object.hasOwn(projects,params.project)?params.project:'all';
  const status=['pending','verified'].includes(params.status||'')?params.status!:'all';
  const href=(p:number)=>'/admin?'+new URLSearchParams({tab,mode,project,status,page:String(p)}).toString();
- const title=tab==='overview'?'Mission overview':tab==='donations'?'Donation register':tab==='enquiries'?'Ministry enquiries':tab==='staff'?'Staff & access':tab==='articles'?'Inspired articles':'Activity log';
+ const title=tab==='overview'?'Mission overview':tab==='donations'?'Donation register':tab==='enquiries'?'Ministry enquiries':tab==='staff'?'Staff & access':tab==='articles'?'Inspired articles':tab==='analytics'?'Website analytics':'Activity log';
  let body:React.ReactNode;
  if(tab==='overview'){
   const [summary,byProject,enquiries]=await Promise.all([
@@ -53,6 +54,9 @@ export default async function Admin({searchParams}:{searchParams:Promise<Params>
   const s=['new','reviewed','closed'].includes(params.status||'')?params.status!:'all';
   const [count,list]=await Promise.all([db.query("SELECT count(*) AS count FROM ministry_enquiries WHERE ($1='all' OR state=$1)",[s]),db.query("SELECT id,name,email,interest,message,state,created_at FROM ministry_enquiries WHERE ($1='all' OR state=$1) ORDER BY created_at DESC,id DESC LIMIT $2 OFFSET $3",[s,size,offset])]);
   body=<section className="mc-panel"><h2>Supporter inbox</h2><p>Review contact, volunteer, sponsorship and other ministry enquiries.</p><form className="mc-filters" action="/admin"><input type="hidden" name="tab" value="enquiries"/><label>Status<select defaultValue={s} name="status"><option value="all">All enquiries</option><option value="new">New</option><option value="reviewed">Reviewed</option><option value="closed">Closed</option></select></label><button className="mc-button">Apply filters</button></form>{list.rows.length?<div className="mc-inbox">{list.rows.map(r=><article key={r.id}><div className="mc-panel-heading"><div><strong>{r.name}</strong><div className="mc-caption">{r.email} · {date(r.created_at)}</div></div><EnquiryState id={r.id} state={r.state}/></div><span className="mc-state">{r.interest}</span><p className="mc-message">{r.message}</p></article>)}</div>:<Empty text="There are no enquiries to review."/>}<Pager page={page} limit={size} total={Number(count.rows[0].count)} href={p=>'/admin?'+new URLSearchParams({tab:'enquiries',status:s,page:String(p)}).toString()}/></section>;
+ }else if(tab==='analytics'){
+  const days=[7,30,90].includes(Number(params.days))?Number(params.days):30;
+  body=<AnalyticsDashboard days={days}/>;
  }else if(tab==='articles'){
   const data=await editorArticles(page,typeof params.edit==='string'?params.edit:undefined);
   body=<><ArticleEditor key={data.selected?data.selected.id+'-'+data.selected.updated_at:'new'} initial={data.selected} defaultAuthor={actor.name}/><ArticleRegister articles={data.articles} total={data.total} page={page}/></>;

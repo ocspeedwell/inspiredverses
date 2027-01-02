@@ -97,3 +97,20 @@ body:has(.mc-shell) > .topbar,body:has(.mc-shell) > .header,body:has(.mc-shell) 
 .article-editor-preview .devotional-copy h2,.article-editor-preview .devotional-copy h3{font:800 1.15rem/1.4 'DM Sans',Arial,sans-serif;margin:2em 0 .7em}
 .article-editor-preview .devotional-masthead p,.article-editor-preview .devotional-signoff p{font-size:.8rem;line-height:1.5}
 @media(max-width:650px){.devotional-masthead{gap:12px;padding-bottom:19px;margin-bottom:22px}.devotional-masthead .brand-mark{width:58px;height:58px}.devotional-copy{font-size:1.05rem;line-height:1.82}.devotional-quote{padding:16px 17px}.article-editor-preview{padding:18px}.devotional-heading h1{font-size:clamp(1.9rem,7vw,2.75rem)}}
+
+/* Optional, non-modal analytics preference and Mission Control audience reporting. */
+.ivi-analytics-notice{background:#eff4ee;border-bottom:1px solid #dce5da;color:#315854}
+.ivi-analytics-notice-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:9px}
+.ivi-analytics-notice p{margin:0;font-size:.78rem;line-height:1.45}.ivi-analytics-notice a{text-decoration:underline;font-weight:700}
+.ivi-analytics-notice-inner>div{display:flex;gap:8px;flex-shrink:0}
+.ivi-analytics-choice{font-family:inherit;font-weight:700;font-size:.76rem;font-size:.76rem;font-weight:700;cursor:pointer;border:1px solid #b8cbc1;background:transparent;color:#315854;padding:7px 12px;border-radius:5px;white-space:nowrap}
+.ivi-analytics-choice.primary{background:#277d78;color:white;border-color:#277d78}
+.ivi-analytics-preferences{background:#eef3ec;padding:15px;border-radius:8px;margin:18px 0}.ivi-analytics-preferences p{margin-top:0}
+.iva-dashboard{display:grid;gap:20px}.iva-dashboard .mc-tabs{margin:0;flex-wrap:wrap}.iva-dashboard .mc-stat p{display:flex;gap:6px;align-items:center}.iva-dashboard .mc-panel-heading{gap:12px;flex-wrap:wrap}
+.iva-chart{display:flex;align-items:stretch;gap:3px;height:150px;padding:8px 0 0;border-bottom:1px solid #dbe4df;margin-top:20px}
+.iva-bar-col{display:flex;align-items:flex-end;flex:1;min-width:1px}.iva-bar{width:100%;background:#278778;border-radius:3px 3px 0 0}
+.iva-axis{display:flex;justify-content:space-between;font-size:.73rem;color:#647c74;margin-top:6px}
+.iva-breakdown{display:grid;gap:13px;margin-top:16px}.iva-row>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;align-items:center}
+.iva-row span{min-width:0;overflow-wrap:anywhere;text-transform:none}.iva-row a{color:#23675b;text-decoration:none}.iva-row a:hover{text-decoration:underline}
+.iva-row .mc-progress{margin-top:6px}.iva-empty{color:#697e76;padding:17px 0;font-size:.85rem}
+@media(max-width:600px){.ivi-analytics-notice-inner{align-items:flex-start;flex-direction:column;gap:7px}.iva-chart{gap:1px;height:110px}.iva-dashboard{gap:14px}}
