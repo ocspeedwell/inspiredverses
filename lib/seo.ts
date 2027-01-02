@@ -18,7 +18,7 @@ export function pageMetadata(path: string, title: string, description: string): 
 export const organization = {
   '@type': 'Organization', '@id': SITE_URL + '/#organization',
   name: SITE_NAME, alternateName: 'Inspired Verses',
-  url: SITE_URL, description: SITE_DESCRIPTION,
+  url: SITE_URL, description: SITE_DESCRIPTION, email:'hello@inspiredverses.com',
   logo: absoluteUrl('/brand/inspired-verses-mark.png'),
   founder: {'@type': 'Person', name: 'Speedwell Emeka Onyewuotu'}
 };

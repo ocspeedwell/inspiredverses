@@ -4,7 +4,7 @@ import {SITE_URL} from '@/lib/seo';
 export const runtime='nodejs';
 const interests=['Volunteer','Partner with a project','Missionary sponsorship','Monthly giving','Books and events','Share a testimony','General enquiry'];
 export async function POST(req:NextRequest){
-  if(!process.env.DATABASE_URL || (process.env.RATE_LIMIT_SALT?.length || 0)<32 || process.env.ENQUIRIES_ENABLED!=='true') return NextResponse.json({error:'Enquiries are not open yet. Please check back soon.'},{status:503});
+  if(process.env.VERCEL_ENV!=='production'||!process.env.DATABASE_URL || (process.env.RATE_LIMIT_SALT?.length || 0)<32 || process.env.ENQUIRIES_ENABLED!=='true') return NextResponse.json({error:'Enquiries are not open yet. Please check back soon.'},{status:503});
   if(req.headers.get('origin')!==SITE_URL||req.headers.get('sec-fetch-site')==='cross-site')return NextResponse.json({error:'Invalid request origin.'},{status:403});
   if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length')||0)>20000)return NextResponse.json({error:'Invalid request.'},{status:400});
   try{
@@ -18,6 +18,8 @@ export async function POST(req:NextRequest){
     if((ip && !await limit('enquiry-ip',ip,20)) || !await limit('enquiry-email',email,5)) return NextResponse.json({error:'Too many submissions. Please try later.'},{status:429});
     const sql=db();
     await sql`INSERT INTO ministry_enquiries(name,email,interest,message) VALUES(${name},${email},${interest},${message})`;
+    // Only purge expired enquiry rate-limit buckets, never donation or staff records.
+    await sql`DELETE FROM request_limits WHERE scope IN ('enquiry-ip','enquiry-email') AND window_start < now()-interval '7 days'`.catch(()=>{});
     return NextResponse.json({ok:true},{status:201});
   }catch{return NextResponse.json({error:'Your enquiry could not be saved. Please try later.'},{status:503});}
 }

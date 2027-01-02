@@ -21,6 +21,13 @@ export async function POST(req:NextRequest){
    return NextResponse.json({ok:true});
   }
   if(actor.role!=='owner')return fail(403,'Owner access required');
+  if(action==='enquiry_delete'){
+   if(typeof id!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))||state!=='confirmed')return fail(400,'Confirm removal of a closed enquiry.');
+   const result=await db.query(`WITH removed AS (DELETE FROM ministry_enquiries WHERE id=$1 AND state='closed' RETURNING id)
+     INSERT INTO staff_audit(actor_id,action,target,detail) SELECT $2,'enquiry_removed',id::text,'Closed record removed following owner review' FROM removed RETURNING id`,[id,actor.id]);
+   if(!result.rowCount)return fail(409,'Only closed enquiries can be removed.');
+   return NextResponse.json({ok:true});
+  }
   if(action==='invite'){
    if(typeof email!=='string'||email.length>254||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||!['finance','programmes','reviewer'].includes(role))return fail(400,'Enter a valid email and role');
    const e=email.toLowerCase(),code=randomBytes(32).toString('base64url'),hash=createHash('sha256').update(code).digest('hex');
