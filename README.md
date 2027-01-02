@@ -55,3 +55,6 @@ Programme descriptions express charitable intentions, not completed activities. 
 
 ## Enquiry launch
 Production `ENQUIRIES_ENABLED=true` enables submissions on the canonical origin only. Monitor the owner or programmes inbox in Mission Control Centre; submission does not automatically send email. Review enquiries after 12 months, retaining active or legally required records; the owner can close and explicitly remove records in the Enquiries tab. Expired enquiry-only rate-limit keys are cleared on successful submissions. Live payment configuration remains unchanged.
+
+## Enquiry email notifications
+Apply `005_enquiry_notifications.sql` to the intended database. Verify `notify.inspiredverses.com` as a sending domain in Resend, add a domain-restricted sending-only `RESEND_API_KEY` in Vercel production, and set `ENQUIRY_EMAILS_ENABLED=true` only after verification. Do not change the parent domain's Cloudflare incoming MX records. The sender is notifications@notify.inspiredverses.com and Reply-To is hello@inspiredverses.com. Two messages per submission, limited to 45 submissions per UTC day to protect the free sending allowance. If the provider fails, the saved enquiry remains available. The register reports API acceptance, not delivery confirmation. Existing enquiries are not automatically emailed retroactively.
