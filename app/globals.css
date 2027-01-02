@@ -114,3 +114,30 @@ body:has(.mc-shell) > .topbar,body:has(.mc-shell) > .header,body:has(.mc-shell) 
 .iva-row span{min-width:0;overflow-wrap:anywhere;text-transform:none}.iva-row a{color:#23675b;text-decoration:none}.iva-row a:hover{text-decoration:underline}
 .iva-row .mc-progress{margin-top:6px}.iva-empty{color:#697e76;padding:17px 0;font-size:.85rem}
 @media(max-width:600px){.ivi-analytics-notice-inner{align-items:flex-start;flex-direction:column;gap:7px}.iva-chart{gap:1px;height:110px}.iva-dashboard{gap:14px}}
+
+/* Partnership and sponsorship pages */
+.partner-hero h1{max-width:1000px;font-size:clamp(2.65rem,5.8vw,5.25rem)}
+.partner-hero .eyebrow{color:var(--gold);max-width:none}
+.partner-hero{background:linear-gradient(115deg,#11283b,#19505a)}
+.partner-project{display:flex;flex-direction:column}
+.partner-project .project-body{display:flex;flex:1;flex-direction:column;align-items:flex-start}
+.partner-project h3{margin-top:10px}
+.partner-project .text-link,.partner-opportunity .text-link,.partner-trust-light .text-link{display:inline-flex;align-items:center;gap:7px}
+.partner-project .text-link{margin-top:auto;margin-bottom:15px}
+.partner-opportunity{display:flex;flex-direction:column;align-items:flex-start}
+.partner-opportunity h3{margin-top:16px}
+.partner-opportunity .text-link{margin-top:auto}
+.partner-trust,.partner-trust-light{display:grid;grid-template-columns:1.15fr .85fr;align-items:start;gap:clamp(24px,5vw,70px)}
+.partner-status{border:1px solid #58717a;border-radius:9px;padding:28px;background:#ffffff08}
+.partner-status li{padding:6px 0;line-height:1.6}
+.partner-status p{font-size:.9rem;margin:16px 0 0}
+.partner-faq{max-width:850px}
+.partner-faq details{border-bottom:1px solid #dce5df;padding:19px 0}
+.partner-faq summary{font-weight:700;color:var(--navy);cursor:pointer;line-height:1.5}
+.partner-faq details p{margin:12px 0 0;color:var(--muted)}
+.partner-figure{margin:0}.partner-figure figcaption{font-size:.8rem;color:var(--muted);margin-top:8px}
+.partner-actions{justify-content:center}
+#sponsorship,#support-options{scroll-margin-top:120px}
+@media(max-width:700px){.partner-trust,.partner-trust-light{grid-template-columns:1fr}.partner-status{padding:22px}.partner-hero .actions .btn{width:100%}}
+
+@media(min-width:851px) and (max-width:1100px){.nav{gap:14px}.links{gap:11px;font-size:.76rem}}@media(min-width:701px) and (max-width:850px){.links{display:none}.mobile-links{display:flex;gap:18px;font-size:.82rem;padding:12px 0;overflow:auto}}
